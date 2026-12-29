@@ -71,6 +71,16 @@ function buildIce() {
     c.lineWidth = 0.7 + rng();
     c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y + (rng() - 0.5) * 6); c.stroke();
   }
+  // Diagonal floodlight sheen across the running surface.
+  for (let i = 0; i < 4; i++) {
+    const sx = w * (0.12 + i * 0.24);
+    const sheen = c.createLinearGradient(sx, 0, sx + 150, h);
+    sheen.addColorStop(0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0.13)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = sheen;
+    c.fillRect(sx, 0, 150, h);
+  }
   // Centre line and club wordmark under the ice.
   c.fillStyle = 'rgba(43,108,176,0.16)';
   c.fillRect(X(0.4), Y(0) - 1.5, X(SHEET.length - 0.4) - X(0.4), 3);
@@ -122,7 +132,7 @@ function buildIce() {
 let crowd = null;
 function buildCrowd() {
   const rng = seededRandom(1128);
-  const palette = ['#e8b4b8', '#a8c5e0', '#f2d492', '#b5d6b2', '#d9c2e9', '#f0e6d2', '#93b8c4', '#e5a58f'];
+  const palette = ['#b98a90', '#7d9cba', '#c9ae72', '#8fae8c', '#a893bd', '#c4b9a4', '#7496a4', '#bd8a76'];
   crowd = [];
   for (const band of [{ y0: 104, y1: 228 }, { y0: 516, y1: 604 }]) {
     for (let row = 0; row < 5; row++) {
@@ -130,7 +140,7 @@ function buildCrowd() {
       for (let x = 26 + rng() * 14; x < VIEW.w - 20; x += 17 + rng() * 9) {
         crowd.push({
           x, y: y + (rng() - 0.5) * 5,
-          r: 4.6 + rng() * 1.8,
+          r: 3.9 + rng() * 1.4,
           color: palette[Math.floor(rng() * palette.length)],
           phase: rng() * Math.PI * 2,
           dark: rng() > 0.72,
@@ -231,10 +241,13 @@ export function drawStone(ctx, s, opts = {}) {
   }
   if (opts.shotRock) {
     ctx.save();
-    ctx.fillStyle = '#ffd640';
     ctx.font = '900 13px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('SHOT', p.x, p.y - r - 9);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(10,30,50,0.85)';
+    ctx.strokeText('SHOT', p.x, p.y - r - 11);
+    ctx.fillStyle = '#ffd640';
+    ctx.fillText('SHOT', p.x, p.y - r - 11);
     ctx.restore();
   }
 }
@@ -246,14 +259,14 @@ function drawBrushTrail(ctx, trails) {
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(seg.angle);
-    const a = Math.max(0, Math.min(0.5, seg.life * 0.22));
+    const a = Math.max(0, Math.min(0.78, seg.life * 0.34));
     const g = ctx.createLinearGradient(-26, 0, 26, 0);
     g.addColorStop(0, 'rgba(255,255,255,0)');
-    g.addColorStop(0.5, `rgba(255,255,255,${a})`);
+    g.addColorStop(0.5, `rgba(235,248,255,${a})`);
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 30, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 34, 16.5, 0, 0, Math.PI * 2);
     ctx.fill();
     // Broom bristle lines inside the polish.
     ctx.strokeStyle = `rgba(120,170,200,${a * 0.8})`;
@@ -419,10 +432,15 @@ function drawBottomBar(ctx, game) {
   const power = game.displayPower;
   if (power !== null && power !== undefined) {
     const v = SPEED.min + power * (SPEED.max - SPEED.min);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = 'rgba(255,255,255,0.30)';
     ctx.beginPath(); ctx.roundRect(bx, by, speedToX(v) - bx, bh, 8); ctx.fill();
-    ctx.fillStyle = '#12344f';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(speedToX(v) - 2, by - 4, 4, bh + 8);
     ctx.font = '900 15px "Segoe UI", Arial, sans-serif';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(10,30,50,0.8)';
+    ctx.strokeText(`${v.toFixed(2)} m/s`, bx + bw / 2, by + bh / 2 + 1);
+    ctx.fillStyle = '#ffffff';
     ctx.fillText(`${v.toFixed(2)} m/s`, bx + bw / 2, by + bh / 2 + 1);
   }
   ctx.textAlign = 'left';
@@ -486,7 +504,7 @@ function drawTitle(ctx, game, t) {
   ctx.fillText('Aim with the mouse · hold & release to set the weight · sweep to carry the stone and hold its line.', 640, 300);
   ctx.fillText('Closest to the button scores. Guards, draws, freezes and take-outs all count.', 640, 328);
   // Two hero stones flanking the title.
-  drawStone(ctx, { x: 3.4, y: -1.55, team: 0, angle: 0.6 + Math.sin(t * 0.8) * 0.2 });
+  drawStone(ctx, { x: 2.6, y: 1.62, team: 0, angle: 0.6 + Math.sin(t * 0.8) * 0.2 });
   drawStone(ctx, { x: 18.7, y: 0, team: 1, angle: -0.5 });
   drawStone(ctx, { x: 18.15, y: 0.62, team: 0, angle: 1.2 });
   ctx.fillStyle = '#ffffff';
@@ -544,14 +562,14 @@ function drawBanner(ctx, game) {
   const { title, sub, alpha } = game.banner;
   ctx.save();
   ctx.globalAlpha = alpha;
-  panel(ctx, 390, 268, 500, 150);
+  panel(ctx, 415, 140, 450, 112);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffd640';
-  ctx.font = '900 44px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(title, 640, 322);
+  ctx.font = '900 40px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(title, 640, 182);
   ctx.fillStyle = '#eaf4fa';
   ctx.font = '700 21px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(sub, 640, 372);
+  ctx.fillText(sub, 640, 222);
   ctx.restore();
 }
 
@@ -594,10 +612,12 @@ export function drawScene(ctx, game, t) {
     game.previewPath.forEach((pt, i) => {
       const p = toPx(pt.x, pt.y);
       const fade = 1 - i / game.previewPath.length;
-      ctx.fillStyle = `rgba(255,214,64,${0.25 + fade * 0.65})`;
+      ctx.fillStyle = `rgba(255,196,0,${0.45 + fade * 0.55})`;
+      ctx.strokeStyle = 'rgba(90,55,0,0.55)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 3.4 - fade * 0.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(p.x, p.y, 4.6 - fade * 1.1, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
     });
     const rest = game.previewPath[game.previewPath.length - 1];
     const rp = toPx(rest.x, rest.y);
@@ -632,7 +652,7 @@ export function drawScene(ctx, game, t) {
   // Delivery stone waiting in the hack, thrower behind it.
   if ((game.state === 'aim' || game.state === 'charge') && game.pendingStone) {
     drawStone(ctx, game.pendingStone);
-    drawPerson(ctx, SHEET.hackX - 0.55, 0.42, TEAMS[game.currentTeam].handle, null, 0);
+    drawPerson(ctx, SHEET.hackX - 0.72, 0.58, TEAMS[game.currentTeam].handle, null, 0);
   }
   // Sweepers working the thrown stone.
   if (game.state === 'sliding' && game.thrownStone && game.thrownStone.active) {

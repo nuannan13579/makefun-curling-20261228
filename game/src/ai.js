@@ -69,6 +69,11 @@ function candidateShots(stones, team, thrownCount) {
       add('takeout', t.x, t.y, SPEED.hit + 0.7, turn);
     }
     add('freeze', t.x - STONE_R * 2.1, t.y, SPEED.draw + 0.1, t.y >= 0 ? -1 : 1);
+    // Peel a guard that is protecting shot rock late in the end.
+    if (inFreeGuardZone(t) && thrownCount >= 5) {
+      add('peel', t.x, t.y, SPEED.peel, t.y >= 0 ? -1 : 1);
+      add('peel', t.x, t.y, SPEED.peel - 0.45, t.y >= 0 ? 1 : -1);
+    }
   }
   // Draw behind our own guard.
   for (const g of mine.filter(inFreeGuardZone).slice(0, 2)) {

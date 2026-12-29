@@ -329,6 +329,7 @@ function updateAI(dt) {
     const kindText = {
       draw: 'Fjord calls a draw', guard: 'Fjord calls a guard',
       takeout: 'Fjord calls the take-out!', freeze: 'Fjord calls a freeze',
+      peel: 'Fjord peels the guard!',
     }[game.aiPlan.kind] || 'Fjord delivers';
     toast(kindText, 1.8);
     game.displayPower = speedToPower(game.aiPlan.speed);
@@ -506,6 +507,8 @@ function stageShot(name) {
   game.currentTeam = 0;
   if (name === 'title') {
     game.state = 'title';
+    game.scores = []; game.totals = [0, 0]; game.endIndex = 0;
+    game.thrown = [0, 0]; game.hammer = 0; game.currentTeam = 0;
     stageStone(0, SHEET.houseX - 0.55, 0.62, 1.2);
     stageStone(1, SHEET.houseX, 0, -0.5);
     updatePrompt();
@@ -554,18 +557,18 @@ function stageShot(name) {
   stageStone(0, SHEET.houseX - 1.2, -1.0, -0.8);
   stageStone(1, SHEET.houseX + 1.3, 0.9, 2.8);
   stageStone(0, 17.35, 1.15, 1.6);
-  const runner = makeStone(0, 13.9, -0.52);
+  const runner = makeStone(0, 12.3, -0.58);
   runner.thrown = true;
   runner.turn = 1;
   runner.angle = -0.4;
-  runner.vx = 1.02; runner.vy = 0.045;
+  runner.vx = 1.12; runner.vy = 0.05;
   game.stones.push(runner);
   game.thrownStone = runner;
   game.sweepVigor = 1;
   game.sweepingNow = true;
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 30; i++) {
     game.trails.push({
-      x: 13.9 - i * 0.34, y: -0.52 - i * 0.012 + Math.sin(i * 0.7) * 0.05,
+      x: 12.3 - i * 0.32, y: -0.58 - i * 0.011 + Math.sin(i * 0.7) * 0.05,
       angle: 0.04, life: 2.4 - i * 0.05,
     });
   }

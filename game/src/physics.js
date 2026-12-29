@@ -115,7 +115,7 @@ export function simulateThrow(stones, thrown, sweepPlan, maxSeconds = 40) {
     stepStones(stones, dt, sweeping, thrown);
     removeOutOfPlay(stones);
     t += dt;
-    if (path.length === 0 || Math.hypot(thrown.x - path[path.length - 1].x, thrown.y - path[path.length - 1].y) > 0.55) {
+    if (path.length === 0 || Math.hypot(thrown.x - path[path.length - 1].x, thrown.y - path[path.length - 1].y) > 0.34) {
       path.push({ x: thrown.x, y: thrown.y });
     }
   }
