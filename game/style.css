@@ -1,0 +1,41 @@
+/* Button & Broom page shell: the rink canvas centred on a dark arena wall. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(1200px 700px at 50% 38%, #16324e 0%, #0a1626 62%, #060f1c 100%);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #cfe6f2;
+}
+
+#stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+}
+
+#rink {
+  width: min(1280px, 98vw);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 214, 64, 0.35);
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#fallback {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: #8fb6cc;
+  text-align: center;
+}
